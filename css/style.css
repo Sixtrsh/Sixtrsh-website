@@ -23,6 +23,9 @@
   --placeholder:    #161616;
   --btn-hover:      #d5d1cb;
   --service-hover:  rgba(255, 255, 255, 0.015);
+  --lightbox-bg:    rgba(22, 22, 22, 0.97);
+  --lightbox-btn:   rgba(255, 255, 255, 0.12);
+  --lightbox-btn-hover: rgba(255, 255, 255, 0.25);
 }
 
 /* ── Light mode ──────────────────────────────────────────── */
@@ -41,6 +44,9 @@
   --placeholder:    #e3ddd5;
   --btn-hover:      #2e2a24;
   --service-hover:  rgba(0, 0, 0, 0.02);
+  --lightbox-bg:    rgba(235, 229, 221, 0.97);
+  --lightbox-btn:   rgba(0, 0, 0, 0.1);
+  --lightbox-btn-hover: rgba(0, 0, 0, 0.22);
 }
 
 :root {
@@ -87,11 +93,10 @@ input, textarea { cursor: none; }
   pointer-events: none;
   z-index: 9999;
   top: 0; left: 0;
-  /* Hotspot sits at top-center of skull */
-  transform: translate(-50%, -8%);
+  transform: translate(-50%, -50%);
   will-change: transform;
-  width: 30px;
-  height: 36px;
+  width: 28px;
+  height: 28px;
   color: var(--text);
   transition: color 0.35s var(--ease);
 }
@@ -100,30 +105,30 @@ input, textarea { cursor: none; }
   width: 100%;
   height: 100%;
   overflow: visible;
-  filter: drop-shadow(0 1px 3px rgba(0,0,0,0.6));
+  filter: drop-shadow(0 1px 3px rgba(0,0,0,0.4));
 }
 
-/* SVG part transitions */
-.sk-head, .sk-eye, .sk-nose, .sk-teeth {
-  transition: all 0.18s var(--ease);
-}
+/* Theme visibility */
+.cursor-sun { display: none; }
+[data-theme="light"] .cursor-sun { display: block; }
+[data-theme="light"] .cursor-moon { display: none; }
 
-/* Hover — skull scales up, eyes widen */
+/* Hover — scale up */
 .cursor-skull.is-hover {
-  transform: translate(-50%, -8%) scale(1.3);
+  transform: translate(-50%, -50%) scale(1.35);
   transition: transform 0.18s var(--ease), color 0.35s var(--ease);
 }
 
-/* Click — tilt like it's recoiling */
+/* Click — pulse down */
 .cursor-skull.is-click {
-  transform: translate(-50%, -8%) scale(0.85) rotate(-14deg);
+  transform: translate(-50%, -50%) scale(0.8) rotate(-15deg);
   transition: transform 0.08s var(--ease), color 0.35s var(--ease);
 }
 
-/* Light mode */
+/* Light mode — darker color, lighter shadow */
 [data-theme="light"] .cursor-skull { color: var(--text); }
 [data-theme="light"] .cursor-skull svg {
-  filter: drop-shadow(0 1px 2px rgba(255,255,255,0.2));
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.15));
 }
 
 @media (pointer: coarse) {
@@ -312,7 +317,7 @@ h1, h2, h3 { letter-spacing: -0.03em; }
 
 /* ── HERO ────────────────────────────────────────────────── */
 .hero {
-  min-height: 100vh;
+  min-height: 60vh;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -936,7 +941,7 @@ h1, h2, h3 { letter-spacing: -0.03em; }
 .lightbox {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.95);
+  background: var(--lightbox-bg);
   z-index: 1000;
   display: flex;
   align-items: center;
@@ -965,6 +970,27 @@ h1, h2, h3 { letter-spacing: -0.03em; }
 }
 .lightbox-close:hover { color: var(--text); border-color: var(--text); }
 
+.lightbox-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px; height: 44px;
+  font-size: 1.2rem;
+  color: var(--text-muted);
+  background: var(--lightbox-btn);
+  border: 1px solid var(--border-mid);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s, background 0.2s, border-color 0.2s;
+  cursor: none;
+}
+.lightbox-nav:hover { color: var(--text); background: var(--lightbox-btn-hover); border-color: var(--text-muted); }
+.lightbox-prev { left: 1.5rem; }
+.lightbox-next { right: 1.5rem; }
+.lightbox-nav[hidden] { display: none; }
+
 .lightbox-inner {
   width: 90vw;
   max-width: 1000px;
@@ -972,7 +998,7 @@ h1, h2, h3 { letter-spacing: -0.03em; }
 
 .lightbox-embed {
   position: relative;
-  padding-bottom: 56.25%; /* 16:9 */
+  padding-bottom: 56.25%; /* 16:9 for video */
   height: 0;
 }
 
@@ -982,6 +1008,23 @@ h1, h2, h3 { letter-spacing: -0.03em; }
   width: 100%;
   height: 100%;
   border-radius: var(--radius);
+}
+
+/* Photo lightbox — natural aspect ratio, no 16:9 box */
+.lightbox-embed.is-photo {
+  padding-bottom: 0;
+  height: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lightbox-embed.is-photo img {
+  max-width: 90vw;
+  max-height: 88vh;
+  object-fit: contain;
+  border-radius: var(--radius);
+  display: block;
 }
 
 /* ── Scroll Reveal Animations ────────────────────────────── */

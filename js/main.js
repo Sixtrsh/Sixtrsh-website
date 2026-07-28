@@ -99,10 +99,10 @@ function buildPhotoGrid() {
           class="photo-img"
           onerror="this.closest('.photo-inner').classList.add('img-error')"
         />
-        <div class="photo-overlay">
-          <span class="photo-label">${photo.alt}</span>
-        </div>
+        <div class="photo-overlay"></div>
       </div>`;
+    item.style.cursor = "none";
+    item.addEventListener("click", () => openPhotoLightbox(index));
     grid.appendChild(item);
 
     const dot = document.createElement("button");
@@ -269,25 +269,43 @@ function buildProductGrid() {
   });
 }
 
-/* ── Work Tab Toggle ────────────────────────────────────────── */
-document.querySelectorAll(".toggle-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".toggle-btn").forEach((b) => b.classList.remove("active"));
-    btn.classList.add("active");
-    const tab = btn.dataset.tab;
-    document.querySelectorAll(".work-panel").forEach((p) => {
-      p.classList.toggle("hidden", !p.id.endsWith(tab));
-    });
-  });
-});
+/* ── Work Tab Toggle — re-enable when video library is ready ── */
+// document.querySelectorAll(".toggle-btn").forEach((btn) => { ... });
 
 /* ── Lightbox ───────────────────────────────────────────────── */
-const lightbox = document.getElementById("lightbox");
+const lightbox      = document.getElementById("lightbox");
 const lightboxEmbed = document.getElementById("lightbox-embed");
 const lightboxClose = document.getElementById("lightbox-close");
+const lightboxPrev  = document.getElementById("lightbox-prev");
+const lightboxNext  = document.getElementById("lightbox-next");
+
+let currentPhotoIndex = -1;
+
+function updatePhotoNav() {
+  lightboxPrev.hidden = currentPhotoIndex <= 0;
+  lightboxNext.hidden = currentPhotoIndex >= PHOTOS.length - 1;
+}
+
+function showPhoto(index) {
+  currentPhotoIndex = index;
+  const photo = PHOTOS[index];
+  lightboxEmbed.innerHTML = `<img src="${photo.src}" alt="${photo.alt || ''}" />`;
+  updatePhotoNav();
+}
+
+function openPhotoLightbox(index) {
+  lightboxEmbed.classList.add("is-photo");
+  showPhoto(index);
+  lightbox.classList.add("open");
+  document.body.classList.add("no-scroll");
+}
 
 function openLightbox(embedUrl) {
+  currentPhotoIndex = -1;
+  lightboxEmbed.classList.remove("is-photo");
   lightboxEmbed.innerHTML = `<iframe src="${embedUrl}?autoplay=1" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+  lightboxPrev.hidden = true;
+  lightboxNext.hidden = true;
   lightbox.classList.add("open");
   document.body.classList.add("no-scroll");
 }
@@ -295,16 +313,33 @@ function openLightbox(embedUrl) {
 function closeLightbox() {
   lightbox.classList.remove("open");
   document.body.classList.remove("no-scroll");
-  // Stop video by clearing src
-  setTimeout(() => { lightboxEmbed.innerHTML = ""; }, 300);
+  setTimeout(() => {
+    lightboxEmbed.innerHTML = "";
+    lightboxEmbed.classList.remove("is-photo");
+    currentPhotoIndex = -1;
+  }, 300);
 }
 
+lightboxPrev.addEventListener("click", (e) => { e.stopPropagation(); if (currentPhotoIndex > 0) showPhoto(currentPhotoIndex - 1); });
+lightboxNext.addEventListener("click", (e) => { e.stopPropagation(); if (currentPhotoIndex < PHOTOS.length - 1) showPhoto(currentPhotoIndex + 1); });
 lightboxClose.addEventListener("click", closeLightbox);
-lightbox.addEventListener("click", (e) => {
-  if (e.target === lightbox) closeLightbox();
+lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
+
+/* Swipe on lightbox */
+let lbSwipeX = 0;
+lightbox.addEventListener("touchstart", (e) => { lbSwipeX = e.touches[0].clientX; }, { passive: true });
+lightbox.addEventListener("touchend", (e) => {
+  const dx = e.changedTouches[0].clientX - lbSwipeX;
+  if (currentPhotoIndex < 0 || Math.abs(dx) < 50) return;
+  if (dx < 0 && currentPhotoIndex < PHOTOS.length - 1) showPhoto(currentPhotoIndex + 1);
+  if (dx > 0 && currentPhotoIndex > 0) showPhoto(currentPhotoIndex - 1);
 });
+
 document.addEventListener("keydown", (e) => {
+  if (!lightbox.classList.contains("open")) return;
   if (e.key === "Escape") closeLightbox();
+  if (e.key === "ArrowRight" && currentPhotoIndex < PHOTOS.length - 1) showPhoto(currentPhotoIndex + 1);
+  if (e.key === "ArrowLeft"  && currentPhotoIndex > 0) showPhoto(currentPhotoIndex - 1);
 });
 
 /* ── Scroll reveal ──────────────────────────────────────────── */
@@ -369,7 +404,7 @@ function initImageFade() {
 
 /* ── Init ───────────────────────────────────────────────────── */
 buildPhotoGrid();
-buildVideoGrid();
+// buildVideoGrid(); — re-enable when video library is ready
 buildProductGrid();
 initImageFade();
 initPhotoCarousel();
