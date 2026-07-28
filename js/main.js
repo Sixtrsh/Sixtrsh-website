@@ -378,17 +378,30 @@ if (waitlistForm) {
 }
 
 /* ── Contact form ───────────────────────────────────────────── */
-document.getElementById("contact-form").addEventListener("submit", (e) => {
+document.getElementById("contact-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const btn = document.getElementById("submit-btn");
-  btn.textContent = "Sent ✓";
+  btn.textContent = "Sending…";
   btn.disabled = true;
-  // Wire to Formspree / Netlify Forms / EmailJS in production
-  setTimeout(() => {
-    btn.textContent = "Send Message";
+
+  try {
+    const res = await fetch("https://formspree.io/f/xdaqbvzb", {
+      method: "POST",
+      headers: { "Accept": "application/json" },
+      body: new FormData(e.target),
+    });
+    if (res.ok) {
+      btn.textContent = "Sent ✓";
+      e.target.reset();
+      setTimeout(() => { btn.textContent = "Send Message"; btn.disabled = false; }, 4000);
+    } else {
+      btn.textContent = "Error — try again";
+      btn.disabled = false;
+    }
+  } catch {
+    btn.textContent = "Error — try again";
     btn.disabled = false;
-    e.target.reset();
-  }, 4000);
+  }
 });
 
 /* ── Lazy-load fade-in ──────────────────────────────────────── */
