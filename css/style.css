@@ -629,6 +629,14 @@ h1, h2, h3 { letter-spacing: -0.03em; }
   border-radius: var(--radius);
 }
 
+.about-photo {
+  width: 100%;
+  aspect-ratio: 2/3;
+  object-fit: cover;
+  border-radius: var(--radius);
+  display: block;
+}
+
 .about-text .section-title { margin-bottom: 1.25rem; }
 
 /* .about-bio defined in Gothic section below */
