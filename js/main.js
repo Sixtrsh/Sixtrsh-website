@@ -314,6 +314,166 @@ document.getElementById("contact-form").addEventListener("submit", async (e) => 
   }
 });
 
+/* ── Estimate builder ───────────────────────────────────────── */
+(function initEstimate() {
+  const ratesEl   = document.getElementById("estimate-rates");
+  const form      = document.getElementById("estimate-form");
+  if (!ratesEl || !form) return;
+
+  const linesEl   = document.getElementById("estimate-lines");
+  const totalEl   = document.getElementById("estimate-total");
+  const depositEl = document.getElementById("estimate-deposit");
+  const submitBtn = document.getElementById("estimate-submit");
+
+  const money = (n) => "$" + n.toLocaleString("en-US");
+  const quantities = new Map(); // item -> qty
+  const steppers = [];          // { item, minus, plus, output }
+
+  function priceLabel(item) {
+    if (item.price) return (item.tag === "from" ? "from " : item.tag === "+" ? "+" : "") + money(item.price);
+    return item.tag || "";
+  }
+
+  function setQty(item, qty) {
+    const max = item.unique ? 1 : 20;
+    quantities.set(item, Math.max(0, Math.min(max, qty)));
+    render();
+  }
+
+  function buildRates() {
+    RATES.forEach((group) => {
+      const wrap = document.createElement("div");
+      wrap.className = "estimate-group";
+
+      const title = document.createElement("h3");
+      title.className = "estimate-group-title";
+      title.textContent = group.group;
+      wrap.appendChild(title);
+
+      group.items.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "estimate-item";
+
+        const info = document.createElement("div");
+        const name = document.createElement("div");
+        name.className = "estimate-item-name";
+        name.textContent = item.label;
+        const price = document.createElement("div");
+        price.className = "estimate-item-price";
+        price.textContent = priceLabel(item);
+        info.append(name, price);
+
+        const stepper = document.createElement("div");
+        stepper.className = "stepper";
+        const minus = document.createElement("button");
+        minus.type = "button";
+        minus.textContent = "−";
+        minus.setAttribute("aria-label", `Remove one ${item.label}`);
+        const output = document.createElement("output");
+        const plus = document.createElement("button");
+        plus.type = "button";
+        plus.textContent = "+";
+        plus.setAttribute("aria-label", `Add ${item.label}`);
+
+        minus.addEventListener("click", () => setQty(item, (quantities.get(item) || 0) - 1));
+        plus.addEventListener("click",  () => setQty(item, (quantities.get(item) || 0) + 1));
+
+        stepper.append(minus, output, plus);
+        row.append(info, stepper);
+        wrap.appendChild(row);
+        steppers.push({ item, minus, plus, output });
+      });
+
+      ratesEl.appendChild(wrap);
+    });
+  }
+
+  function selected() {
+    return [...quantities].filter(([, qty]) => qty > 0);
+  }
+
+  function total() {
+    return selected().reduce((sum, [item, qty]) => sum + item.price * qty, 0);
+  }
+
+  function summaryText() {
+    const lines = selected().map(([item, qty]) =>
+      `${item.label}${qty > 1 ? ` x${qty}` : ""}: ${item.price ? money(item.price * qty) : item.tag}`);
+    return `${lines.join("\n")}\nEstimated total: ${money(total())}`;
+  }
+
+  function render() {
+    steppers.forEach(({ item, minus, plus, output }) => {
+      const qty = quantities.get(item) || 0;
+      output.textContent = qty;
+      minus.disabled = qty === 0;
+      plus.disabled = qty >= (item.unique ? 1 : 20);
+    });
+
+    linesEl.replaceChildren();
+    const picked = selected();
+    if (!picked.length) {
+      const li = document.createElement("li");
+      li.className = "est-empty";
+      li.textContent = "Nothing selected yet.";
+      linesEl.appendChild(li);
+    }
+    picked.forEach(([item, qty]) => {
+      const li = document.createElement("li");
+      const label = document.createElement("span");
+      label.textContent = item.label + (qty > 1 ? ` ×${qty}` : "");
+      const amt = document.createElement("span");
+      amt.className = "est-amt";
+      amt.textContent = item.price ? money(item.price * qty) : item.tag;
+      li.append(label, amt);
+      linesEl.appendChild(li);
+    });
+
+    const sum = total();
+    totalEl.textContent = money(sum);
+    depositEl.textContent = sum
+      ? `${DEPOSIT_PCT}% deposit (${money(Math.round(sum * DEPOSIT_PCT) / 100)}) secures the date.`
+      : "";
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!selected().length) {
+      submitBtn.textContent = "Pick at least one service";
+      setTimeout(() => { submitBtn.textContent = "Send estimate request"; }, 3000);
+      return;
+    }
+
+    submitBtn.textContent = "Sending…";
+    submitBtn.disabled = true;
+
+    const data = new FormData(form);
+    data.append("subject", "Estimate request");
+    data.append("estimate", summaryText());
+    data.append("estimated_total", money(total()));
+
+    try {
+      const res = await fetch("https://formspree.io/f/xdaqbvzb", {
+        method: "POST",
+        headers: { "Accept": "application/json" },
+        body: data,
+      });
+      if (!res.ok) throw new Error("request failed");
+      submitBtn.textContent = "Sent ✓ — I'll be in touch";
+      form.reset();
+      quantities.clear();
+      render();
+      setTimeout(() => { submitBtn.textContent = "Send estimate request"; submitBtn.disabled = false; }, 4000);
+    } catch {
+      submitBtn.textContent = "Error — try again";
+      submitBtn.disabled = false;
+    }
+  });
+
+  buildRates();
+  render();
+})();
+
 /* ── Lazy-load fade-in ──────────────────────────────────────── */
 function initImageFade() {
   document.querySelectorAll("img.photo-img, img.video-thumb, img.product-img").forEach((img) => {

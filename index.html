@@ -148,7 +148,35 @@
       </div>
       <p class="services-note">50% deposit secures the date. Studio rental passed through at cost.</p>
       <div class="services-cta">
+        <a href="#estimate" class="btn btn-outline">Build an estimate</a>
         <a href="#contact" class="btn btn-outline">Get in touch</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-ornament" aria-hidden="true"><span></span><svg viewBox="0 0 20 20" width="10" height="10"><line x1="10" y1="0" x2="10" y2="20" stroke="currentColor" stroke-width="0.8"/><line x1="0" y1="10" x2="20" y2="10" stroke="currentColor" stroke-width="0.8"/></svg><span></span></div>
+
+  <!-- ─── ESTIMATE ─── -->
+  <!-- TO EDIT PRICES: edit the RATES array in js/data.js -->
+  <section class="section" id="estimate">
+    <div class="container">
+      <p class="section-eyebrow">Estimate</p>
+      <h2 class="section-title">Build Your Estimate</h2>
+      <p class="store-sub">Pick what you need to see a ballpark total, then send it over. I'll confirm the final quote and availability.</p>
+      <div class="estimate-layout">
+        <div class="estimate-rates" id="estimate-rates"></div>
+        <form class="contact-form estimate-summary" id="estimate-form">
+          <h3 class="estimate-heading">Your estimate</h3>
+          <ul class="estimate-lines" id="estimate-lines" aria-live="polite"></ul>
+          <div class="estimate-total"><span>Estimated total</span><strong id="estimate-total">$0</strong></div>
+          <p class="estimate-deposit" id="estimate-deposit"></p>
+          <div class="form-group"><input type="text" name="name" placeholder="Name" required autocomplete="name" /></div>
+          <div class="form-group"><input type="email" name="email" placeholder="Email" required autocomplete="email" /></div>
+          <div class="form-group"><input type="date" name="shoot_date" aria-label="Preferred shoot date" /></div>
+          <div class="form-group"><textarea name="message" rows="3" placeholder="Anything else? Location, vibe, deadline…"></textarea></div>
+          <button type="submit" class="btn btn-primary" id="estimate-submit">Send estimate request</button>
+          <p class="estimate-note">Estimates are not final quotes. Studio rental is passed through at cost.</p>
+        </form>
       </div>
     </div>
   </section>

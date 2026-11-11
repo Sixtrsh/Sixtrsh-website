@@ -5,6 +5,33 @@
 
 /* PHOTOS now live in content/photos.json — edit them at /admin */
 
+/* ── RATES (customer estimate tool) ─────────────────────────
+   Each item: { label, price, tag?, unique? }
+     price  0 + tag "quoted" / "at cost" = listed, but priced separately
+     unique true = can only be added once (no quantity)
+   ──────────────────────────────────────────────────────────── */
+const DEPOSIT_PCT = 50;
+
+const RATES = [
+  { group: "Portrait", items: [
+    { label: "Portrait Session — 1 hr, 1 look",   price: 250 },
+    { label: "Portrait Session — 2 hrs, 1 look",  price: 350 },
+    { label: "Portrait Session — 2 hrs, 2 looks", price: 400 },
+    { label: "Portrait Session — 4 hrs, extended", price: 650 },
+  ] },
+  { group: "Event coverage", items: [
+    { label: "Event Coverage — up to 3 hrs", price: 400 },
+    { label: "Event Coverage — up to 5 hrs", price: 650 },
+    { label: "Event Coverage — full day",    price: 1000 },
+  ] },
+  { group: "Add-ons", items: [
+    { label: "Printed Photo Album",           price: 150, tag: "from" },
+    { label: "Rush delivery (under 7 days)",  price: 100, tag: "+", unique: true },
+    { label: "Studio rental",                 price: 0,   tag: "at cost", unique: true },
+    { label: "Video & commercial",            price: 0,   tag: "quoted", unique: true },
+  ] },
+];
+
 /* ── VIDEOS ──────────────────────────────────────────────────
    Each entry:
    {
