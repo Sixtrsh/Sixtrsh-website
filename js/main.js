@@ -83,131 +83,42 @@ const sectionObserver = new IntersectionObserver((entries) => {
 sections.forEach((s) => sectionObserver.observe(s));
 
 /* ── Build Photo Grid ───────────────────────────────────────── */
+let PHOTOS = [];
+
+async function loadPhotos() {
+  try {
+    const res = await fetch("content/photos.json");
+    if (res.ok) PHOTOS = (await res.json()).photos || [];
+  } catch {
+    // offline or opened via file:// — grid stays empty
+  }
+}
+
 function buildPhotoGrid() {
   const grid = document.getElementById("photo-grid");
-  const dots = document.getElementById("photo-carousel-dots");
 
   PHOTOS.forEach((photo, index) => {
     const item = document.createElement("div");
     item.className = "photo-item" + (photo.span ? ` span-${photo.span}` : "");
-    item.innerHTML = `
-      <div class="photo-inner">
-        <img
-          src="${photo.src}"
-          alt="${photo.alt}"
-          loading="lazy"
-          class="photo-img"
-          onerror="this.closest('.photo-inner').classList.add('img-error')"
-        />
-        <div class="photo-overlay"></div>
-      </div>`;
-    item.style.cursor = "none";
+
+    const inner = document.createElement("div");
+    inner.className = "photo-inner";
+
+    const img = document.createElement("img");
+    img.src = photo.src;
+    img.alt = photo.alt || "";
+    img.loading = "lazy";
+    img.className = "photo-img";
+    img.addEventListener("error", () => inner.classList.add("img-error"));
+
+    const overlay = document.createElement("div");
+    overlay.className = "photo-overlay";
+
+    inner.append(img, overlay);
+    item.appendChild(inner);
     item.addEventListener("click", () => openPhotoLightbox(index));
     grid.appendChild(item);
-
-    const dot = document.createElement("button");
-    dot.type = "button";
-    dot.className = "photo-carousel-dot" + (index === 0 ? " active" : "");
-    dot.setAttribute("role", "tab");
-    dot.setAttribute("aria-label", `Photo ${index + 1} of ${PHOTOS.length}`);
-    dot.setAttribute("aria-selected", index === 0 ? "true" : "false");
-    dot.dataset.index = index;
-    dots.appendChild(dot);
   });
-}
-
-/* ── Photo Carousel (mobile) ────────────────────────────────── */
-function initPhotoCarousel() {
-  const mq = window.matchMedia("(max-width: 768px)");
-  const gallery = document.getElementById("photo-gallery");
-  const viewport = gallery.querySelector(".photo-carousel-viewport");
-  const track = document.getElementById("photo-grid");
-  const dotEls = gallery.querySelectorAll(".photo-carousel-dot");
-  const slides = track.querySelectorAll(".photo-item");
-
-  if (!slides.length) return;
-
-  let current = 0;
-  let startX = 0;
-  let dragX = 0;
-  let isDragging = false;
-  let slideWidth = 0;
-
-  function measure() {
-    slideWidth = viewport.offsetWidth;
-  }
-
-  function goTo(index, animate = true) {
-    current = Math.max(0, Math.min(index, slides.length - 1));
-    track.classList.toggle("is-dragging", !animate);
-    track.style.transform = `translate3d(${-current * slideWidth}px, 0, 0)`;
-
-    dotEls.forEach((dot, i) => {
-      const active = i === current;
-      dot.classList.toggle("active", active);
-      dot.setAttribute("aria-selected", active ? "true" : "false");
-    });
-  }
-
-  function onTouchStart(e) {
-    if (!mq.matches) return;
-    isDragging = true;
-    startX = e.touches[0].clientX;
-    dragX = 0;
-    measure();
-    track.classList.add("is-dragging");
-  }
-
-  function onTouchMove(e) {
-    if (!isDragging) return;
-    dragX = e.touches[0].clientX - startX;
-    track.style.transform = `translate3d(${-current * slideWidth + dragX}px, 0, 0)`;
-  }
-
-  function onTouchEnd() {
-    if (!isDragging) return;
-    isDragging = false;
-    const threshold = slideWidth * 0.18;
-
-    if (dragX < -threshold) goTo(current + 1);
-    else if (dragX > threshold) goTo(current - 1);
-    else goTo(current);
-  }
-
-  function onResize() {
-    measure();
-    if (mq.matches) goTo(current, false);
-    else {
-      track.classList.remove("is-dragging");
-      track.style.transform = "";
-    }
-  }
-
-  dotEls.forEach((dot) => {
-    dot.addEventListener("click", () => {
-      if (!mq.matches) return;
-      goTo(Number(dot.dataset.index));
-    });
-  });
-
-  viewport.addEventListener("touchstart", onTouchStart, { passive: true });
-  viewport.addEventListener("touchmove", onTouchMove, { passive: true });
-  viewport.addEventListener("touchend", onTouchEnd);
-  viewport.addEventListener("touchcancel", onTouchEnd);
-
-  mq.addEventListener("change", onResize);
-  window.addEventListener("resize", onResize);
-
-  if (slides.length <= 1) {
-    gallery.querySelector(".photo-carousel-dots").hidden = true;
-  }
-
-  measure();
-  if (mq.matches) goTo(0, false);
-  else {
-    track.classList.remove("is-dragging");
-    track.style.transform = "";
-  }
 }
 
 /* ── Build Video Grid ───────────────────────────────────────── */
@@ -269,9 +180,6 @@ function buildProductGrid() {
   });
 }
 
-/* ── Work Tab Toggle — re-enable when video library is ready ── */
-// document.querySelectorAll(".toggle-btn").forEach((btn) => { ... });
-
 /* ── Lightbox ───────────────────────────────────────────────── */
 const lightbox      = document.getElementById("lightbox");
 const lightboxEmbed = document.getElementById("lightbox-embed");
@@ -289,7 +197,10 @@ function updatePhotoNav() {
 function showPhoto(index) {
   currentPhotoIndex = index;
   const photo = PHOTOS[index];
-  lightboxEmbed.innerHTML = `<img src="${photo.src}" alt="${photo.alt || ''}" />`;
+  const img = document.createElement("img");
+  img.src = photo.src;
+  img.alt = photo.alt || "";
+  lightboxEmbed.replaceChildren(img);
   updatePhotoNav();
 }
 
@@ -358,7 +269,6 @@ function observeReveal(selector) {
   document.querySelectorAll(selector).forEach((el) => revealObserver.observe(el));
 }
 
-/* ── Contact form ───────────────────────────────────────────── */
 /* ── Waitlist form ───────────────────────────────────────────── */
 const waitlistForm = document.getElementById("waitlist-form");
 if (waitlistForm) {
@@ -416,11 +326,13 @@ function initImageFade() {
 }
 
 /* ── Init ───────────────────────────────────────────────────── */
-buildPhotoGrid();
-// buildVideoGrid(); — re-enable when video library is ready
-buildProductGrid();
-initImageFade();
-initPhotoCarousel();
+(async function init() {
+  await loadPhotos();
+  buildPhotoGrid();
+  // buildVideoGrid(); — re-enable when video library is ready
+  buildProductGrid();
+  initImageFade();
 
-// Observe reveal elements after DOM is built
-observeReveal(".photo-item, .video-card, .capability-card, .about-container, .contact-left, .contact-form");
+  // Observe reveal elements after DOM is built
+  observeReveal(".photo-item, .video-card, .capability-card, .about-container, .contact-left, .contact-form");
+})();

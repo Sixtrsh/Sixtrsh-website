@@ -3,42 +3,7 @@
    No backend needed. Just save and refresh.
    ============================================================ */
 
-/* ── PHOTOS ──────────────────────────────────────────────────
-   Each entry:
-   {
-     src:     "path/to/image.jpg",   // relative path or full URL
-     alt:     "Description",
-     span:    "tall" | "wide" | ""   // optional: controls grid sizing
-   }
-   ──────────────────────────────────────────────────────────── */
-const PHOTOS = [
-  { src: "images/DSC00165.jpg",             alt: "Portrait", span: "tall" },
-  { src: "images/DSC00248.jpg",             alt: "Portrait", span: "tall" },
-  { src: "images/DSC00319.jpg",             alt: "Portrait", span: "tall" },
-  { src: "images/DSC00666.jpg",             alt: "Portrait", span: "tall" },
-  { src: "images/DSC00711.jpg",             alt: "Portrait", span: "tall" },
-  { src: "images/DSC00756.jpg",             alt: "Portrait", span: "tall" },
-  { src: "images/DSC06942.jpg",             alt: "Portrait", span: "tall" },
-  { src: "images/DSC06954.jpg",             alt: "Portrait", span: "tall" },
-  { src: "images/DSC07046.jpg",             alt: "Portrait", span: "tall" },
-  { src: "images/DSC07474.jpg",             alt: "Portrait", span: "tall" },
-  { src: "images/DSC07491.jpg",             alt: "Portrait", span: "tall" },
-  { src: "images/DSC07494.jpg",             alt: "Portrait", span: "tall" },
-  { src: "images/DSC07911.jpg",             alt: "Portrait", span: "tall" },
-  { src: "images/DSC08078.jpg",             alt: "Portrait", span: "tall" },
-  { src: "images/DSC09900.jpg",             alt: "Portrait", span: "tall" },
-  { src: "images/DSC08547.jpg",             alt: "Portrait", span: "tall" },
-  { src: "images/DSC08571.jpg",             alt: "Portrait", span: "tall" },
-  { src: "images/DSC08599.jpg",             alt: "Portrait", span: "tall" },
-  { src: "images/DSC08813.jpg",             alt: "Portrait", span: "tall" },
-  { src: "images/DSC08820.jpg",             alt: "Portrait", span: "tall" },
-  { src: "images/DSC08846.jpg",             alt: "Portrait", span: "tall" },
-  { src: "images/IMG_3748-2.jpg",           alt: "Portrait", span: "tall" },
-  { src: "images/IMG_3764-2.jpg",           alt: "Portrait", span: "tall" },
-  { src: "images/Mel_birthday_shoot0603.jpg", alt: "Portrait", span: "tall" },
-  { src: "images/Mel_birthday_shoot0613.jpg", alt: "Portrait", span: "tall" },
-  { src: "images/Mel_birthday_shoot0650.jpg", alt: "Portrait", span: "tall" },
-];
+/* PHOTOS now live in content/photos.json — edit them at /admin */
 
 /* ── VIDEOS ──────────────────────────────────────────────────
    Each entry:

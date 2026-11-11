@@ -1,0 +1,23 @@
+backend:
+  name: github
+  repo: Sixtrsh/Sixtrsh-website
+  branch: main
+
+media_folder: images
+public_folder: /images
+
+collections:
+  - name: gallery
+    label: Gallery
+    files:
+      - name: photos
+        label: Photos
+        file: content/photos.json
+        fields:
+          - label: Photos (drag to reorder)
+            name: photos
+            widget: list
+            summary: "{{fields.alt}}"
+            fields:
+              - { label: Image, name: src, widget: image }
+              - { label: Alt text, name: alt, widget: string, default: Portrait }
