@@ -437,25 +437,23 @@ h1, h2, h3 { letter-spacing: -0.03em; }
 .toggle-btn:not(.active):hover { color: var(--text); }
 
 /* Photo Grid — masonry-style using CSS grid */
+/* Masonry: 8px rows, each item spans enough rows to fit its photo (set in main.js) */
 .photo-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  grid-auto-rows: 260px;
-  gap: 6px;
+  grid-auto-rows: 8px;
+  column-gap: 6px;
+  row-gap: 0;
 }
 
 .photo-item {
   position: relative;
-  overflow: hidden;
-  border-radius: var(--radius);
+  padding-bottom: 6px;
+  grid-row: span 50;
 }
-
-.photo-item.span-tall { grid-row: span 2; }
-.photo-item.span-wide { grid-column: span 2; }
 
 .photo-inner {
   width: 100%;
-  height: 100%;
   position: relative;
   overflow: hidden;
   background: var(--bg-3);
@@ -464,9 +462,9 @@ h1, h2, h3 { letter-spacing: -0.03em; }
 }
 
 .photo-img {
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
   transition: transform 0.6s var(--ease);
 }
 
@@ -1215,7 +1213,6 @@ h1, h2, h3 { letter-spacing: -0.03em; }
 /* ── Responsive ──────────────────────────────────────────── */
 @media (max-width: 1024px) {
   .photo-grid { grid-template-columns: repeat(2, 1fr); }
-  .photo-item.span-wide { grid-column: span 1; }
   .video-grid { grid-template-columns: repeat(2, 1fr); }
   .about-container { grid-template-columns: 1fr; gap: 3rem; }
   .about-placeholder { max-width: 400px; }
@@ -1258,13 +1255,6 @@ h1, h2, h3 { letter-spacing: -0.03em; }
   .service-name { font-size: 0.95rem; }
 
   .footer-inner { flex-direction: column; text-align: center; }
-
-  /* Photo grid: 2-col portrait layout on all mobile */
-  .photo-grid { grid-auto-rows: auto; }
-  .photo-item.span-tall { grid-row: unset; }
-  .photo-item.span-wide { grid-column: unset; }
-  .photo-inner { height: auto; }
-  .photo-img { height: auto; aspect-ratio: 3/4; }
 
   .capabilities-grid { grid-template-columns: 1fr; }
   .product-grid { grid-template-columns: 1fr; }
