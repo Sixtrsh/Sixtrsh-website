@@ -94,22 +94,6 @@ async function loadPhotos() {
   }
 }
 
-const ROW_UNIT = 4; // must match grid-auto-rows in style.css
-
-// Span enough rows to fit the photo at its natural proportions (uncropped)
-function fitRows(item) {
-  const img = item.querySelector("img");
-  if (!img.naturalWidth) return;
-  const height = item.clientWidth * (img.naturalHeight / img.naturalWidth) + 3; // +3px gap
-  item.style.gridRowEnd = `span ${Math.ceil(height / ROW_UNIT)}`;
-}
-
-function refitAll() {
-  document.querySelectorAll(".photo-item").forEach(fitRows);
-}
-
-window.addEventListener("resize", refitAll, { passive: true });
-
 function buildPhotoGrid() {
   const grid = document.getElementById("photo-grid");
 
@@ -125,7 +109,6 @@ function buildPhotoGrid() {
     img.alt = photo.alt || "";
     img.className = "photo-img";
     img.addEventListener("error", () => inner.classList.add("img-error"));
-    img.addEventListener("load", () => fitRows(item));
 
     const overlay = document.createElement("div");
     overlay.className = "photo-overlay";
