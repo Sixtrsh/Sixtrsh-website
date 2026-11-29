@@ -94,13 +94,13 @@ async function loadPhotos() {
   }
 }
 
-const ROW_UNIT = 8; // must match grid-auto-rows in style.css
+const ROW_UNIT = 4; // must match grid-auto-rows in style.css
 
-// Span enough 8px rows to fit the photo at its natural proportions (uncropped)
+// Span enough rows to fit the photo at its natural proportions (uncropped)
 function fitRows(item) {
   const img = item.querySelector("img");
   if (!img.naturalWidth) return;
-  const height = item.clientWidth * (img.naturalHeight / img.naturalWidth) + 6; // +6px row gap
+  const height = item.clientWidth * (img.naturalHeight / img.naturalWidth) + 3; // +3px gap
   item.style.gridRowEnd = `span ${Math.ceil(height / ROW_UNIT)}`;
 }
 
@@ -123,7 +123,6 @@ function buildPhotoGrid() {
     const img = document.createElement("img");
     img.src = photo.src;
     img.alt = photo.alt || "";
-    img.loading = "lazy";
     img.className = "photo-img";
     img.addEventListener("error", () => inner.classList.add("img-error"));
     img.addEventListener("load", () => fitRows(item));
