@@ -437,17 +437,69 @@ h1, h2, h3 { letter-spacing: -0.03em; }
 .toggle-btn:not(.active):hover { color: var(--text); }
 
 /* Photo Grid — masonry-style using CSS grid */
-/* Uniform 3-column grid — all cells same size, photos cropped to fill */
+/* ── View toggle button ──────────────────────────────────── */
+.view-toggle {
+  display: flex;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.view-btn {
+  background: none;
+  border: none;
+  padding: 6px 10px;
+  cursor: none;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  transition: background 0.2s, color 0.2s;
+}
+.view-btn.is-active { background: var(--border-mid); color: var(--text); }
+.view-btn + .view-btn { border-left: 1px solid var(--border-mid); }
+
+/* ── Photo Grid — horizontal scroll (default) ───────────── */
 .photo-grid {
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  gap: 3px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  /* Full-bleed: extend to screen edges */
+  margin-left: -2rem;
+  margin-right: -2rem;
+  padding-left: 2rem;
+  padding-right: 2rem;
+}
+.photo-grid::-webkit-scrollbar { display: none; }
+
+.photo-item {
+  flex: 0 0 auto;
+  height: 72vh;
+  aspect-ratio: 3 / 4;
+  position: relative;
+  overflow: hidden;
+  scroll-snap-align: start;
+}
+
+/* ── Photo Grid — grid view (toggled) ───────────────────── */
+.photo-grid.is-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 3px;
+  overflow: visible;
+  scroll-snap-type: none;
+  margin-left: 0;
+  margin-right: 0;
+  padding-left: 0;
+  padding-right: 0;
 }
-
-.photo-item {
-  position: relative;
+.photo-grid.is-grid .photo-item {
+  height: auto;
   aspect-ratio: 3 / 4;
-  overflow: hidden;
+  scroll-snap-align: none;
 }
 
 .photo-inner {

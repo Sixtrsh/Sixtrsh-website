@@ -484,6 +484,34 @@ function initImageFade() {
   });
 }
 
+/* ── View toggle (scroll ↔ grid) ────────────────────────────── */
+(function initViewToggle() {
+  const grid      = document.getElementById("photo-grid");
+  const btnScroll = document.getElementById("btn-scroll");
+  const btnGrid   = document.getElementById("btn-grid");
+  if (!grid || !btnScroll || !btnGrid) return;
+
+  if (localStorage.getItem("sixtrsh-view") === "grid") {
+    grid.classList.add("is-grid");
+    btnGrid.classList.add("is-active");
+    btnScroll.classList.remove("is-active");
+  }
+
+  btnScroll.addEventListener("click", () => {
+    grid.classList.remove("is-grid");
+    btnScroll.classList.add("is-active");
+    btnGrid.classList.remove("is-active");
+    localStorage.setItem("sixtrsh-view", "scroll");
+  });
+
+  btnGrid.addEventListener("click", () => {
+    grid.classList.add("is-grid");
+    btnGrid.classList.add("is-active");
+    btnScroll.classList.remove("is-active");
+    localStorage.setItem("sixtrsh-view", "grid");
+  });
+})();
+
 /* ── Init ───────────────────────────────────────────────────── */
 (async function init() {
   await loadPhotos();
