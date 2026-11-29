@@ -3,12 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="sixtrsh — Cameron Reid. LA-based photographer and visual director. Portraits, events, brand content." />
+  <meta name="description" content="sixtrsh — Cameron Reid. LA-based photographer and visual director. Portraits, events, brand content." id="meta-desc" />
+  <meta property="og:title" content="sixtrsh — Cameron Reid" />
+  <meta property="og:description" content="sixtrsh — Cameron Reid. LA-based photographer and visual director. Portraits, events, brand content." id="og-desc" />
+  <meta property="og:image" content="images/DSC00165.jpg" id="og-image" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://sixtrsh.com" />
+  <meta name="twitter:card" content="summary_large_image" />
   <title>sixtrsh — Cameron Reid</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=4" />
 </head>
 <body>
 
@@ -74,7 +80,7 @@
   <section class="hero" id="hero">
 <div class="hero-content">
       <h1 class="hero-name">sixtrsh</h1>
-      <p class="hero-tagline">Visual direction.&nbsp;&nbsp;Los Angeles.</p>
+      <p class="hero-tagline" id="hero-tagline">Visual direction.&nbsp;&nbsp;Los Angeles.</p>
     </div>
     <div class="hero-scroll">
       <span class="scroll-label">Scroll</span>
@@ -116,12 +122,12 @@
   <section class="section" id="about">
     <div class="container about-container">
       <div class="about-image">
-        <img src="images/DSCF0247.jpg" alt="Cameron Reid" class="about-photo" />
+        <img src="images/DSCF0247.jpg" alt="Cameron Reid" class="about-photo" id="about-photo" />
       </div>
       <div class="about-text">
         <p class="section-eyebrow">About</p>
-        <h2 class="section-title">Cameron Reid</h2>
-        <p class="about-bio">
+        <h2 class="section-title" id="about-name">Cameron Reid</h2>
+        <p class="about-bio" id="about-bio">
           LA-based photographer and visual director. I shoot the quiet moment before or after the loud one. Available for portraits, events, and brand content.
         </p>
         <a href="#contact" class="link-arrow">Book a session <span class="arrow">→</span></a>
@@ -136,25 +142,10 @@
     <div class="container">
       <p class="section-eyebrow">Services</p>
       <h2 class="section-title">What I Offer</h2>
-      <div class="capabilities-grid">
-        <div class="capability-card">
-          <h3 class="capability-name">Portraits</h3>
-          <p class="capability-desc">Individual and editorial portrait sessions. Studio or location. One look to full-day creative direction.</p>
-        </div>
-        <div class="capability-card">
-          <h3 class="capability-name">Events</h3>
-          <p class="capability-desc">Coverage that feels cinematic, not journalistic. Concerts, launches, private events, and everything in between.</p>
-        </div>
-        <div class="capability-card">
-          <h3 class="capability-name">Brand Content</h3>
-          <p class="capability-desc">Visual identity, product shoots, and campaign imagery for founders, labels, and creative businesses.</p>
-        </div>
-        <div class="capability-card">
-          <h3 class="capability-name">Motion / Reels</h3>
-          <p class="capability-desc">Short-form video, BTS, and cinematic reels. Add to any session or commission as a standalone project.</p>
-        </div>
+      <div class="capabilities-grid" id="capabilities-grid">
+        <!-- Injected by JS from content/services.json -->
       </div>
-      <p class="services-note">50% deposit secures the date. Studio rental passed through at cost.</p>
+      <p class="services-note" id="services-note"></p>
       <div class="services-cta">
         <a href="#estimate" class="btn btn-outline">Build an estimate</a>
         <a href="#contact" class="btn btn-outline">Get in touch</a>
@@ -196,8 +187,8 @@
   <section class="section" id="store">
     <div class="container">
       <p class="section-eyebrow">Store</p>
-      <h2 class="section-title">Digital Products</h2>
-      <p class="store-sub">The Sixtrsh preset pack. Built on five years of color work — shadow tones, lifted blacks, warm midtones. Coming soon.</p>
+      <h2 class="section-title" id="store-headline">Digital Products</h2>
+      <p class="store-sub" id="store-description">The Sixtrsh preset pack. Built on five years of color work — shadow tones, lifted blacks, warm midtones. Coming soon.</p>
       <form class="waitlist-form" id="waitlist-form" novalidate>
         <div class="waitlist-fields">
           <input type="email" name="email" placeholder="Your email address" required autocomplete="email" class="waitlist-input" />
@@ -217,13 +208,13 @@
         <p class="section-eyebrow">Contact</p>
         <h2 class="section-title">Got a vision?</h2>
         <div class="contact-links">
-          <a href="mailto:hello@sixtrsh.com" class="ig-link">
+          <a href="mailto:hello@sixtrsh.com" class="ig-link" id="contact-email-link">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="2,4 12,13 22,4"/></svg>
-            hello@sixtrsh.com
+            <span id="contact-email-text">hello@sixtrsh.com</span>
           </a>
-          <a href="https://instagram.com/sixtrsh" target="_blank" rel="noopener" class="ig-link">
+          <a href="https://instagram.com/sixtrsh" target="_blank" rel="noopener" class="ig-link" id="contact-ig-link">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
-            @sixtrsh
+            <span id="contact-ig-text">@sixtrsh</span>
           </a>
         </div>
       </div>

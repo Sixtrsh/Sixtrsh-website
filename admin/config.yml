@@ -21,3 +21,118 @@ collections:
             fields:
               - { label: Image, name: src, widget: image }
               - { label: Alt text, name: alt, widget: string, default: Portrait }
+
+  - name: settings
+    label: Site Settings
+    files:
+      - name: site
+        label: Site Settings
+        file: content/settings.json
+        fields:
+          - label: Background Color
+            name: bg_color
+            widget: color
+            default: "#0a0a0a"
+            allow_input: true
+          - label: Text Color
+            name: text_color
+            widget: color
+            default: "#f0ede8"
+            allow_input: true
+          - label: Hero Tagline
+            name: hero_tagline
+            widget: string
+            default: "Visual direction.  Los Angeles."
+          - label: About — Name
+            name: about_name
+            widget: string
+            default: "Cameron Reid"
+          - label: About — Bio
+            name: about_bio
+            widget: text
+            default: "LA-based photographer and visual director. I shoot the quiet moment before or after the loud one. Available for portraits, events, and brand content."
+          - label: About — Photo
+            name: about_photo
+            widget: image
+            default: "images/DSCF0247.jpg"
+          - label: Contact Email
+            name: contact_email
+            widget: string
+            default: "hello@sixtrsh.com"
+          - label: Instagram Handle (no @)
+            name: instagram
+            widget: string
+            default: "sixtrsh"
+          - label: SEO — Page Description
+            name: seo_description
+            widget: text
+            hint: "Shown in Google results and when the link is shared in iMessage/Slack."
+            default: "sixtrsh — Cameron Reid. LA-based photographer and visual director. Portraits, events, brand content."
+          - label: SEO — Share Image (OG Image)
+            name: seo_og_image
+            widget: image
+            hint: "The preview image when the link is shared on social or in messages."
+            default: "images/DSC00165.jpg"
+          - label: Store — Headline
+            name: store_headline
+            widget: string
+            default: "Digital Products"
+          - label: Store — Description
+            name: store_description
+            widget: text
+            default: "The Sixtrsh preset pack. Built on five years of color work — shadow tones, lifted blacks, warm midtones. Coming soon."
+
+  - name: services
+    label: Services
+    files:
+      - name: services
+        label: Services
+        file: content/services.json
+        fields:
+          - label: Services Note (shown below the cards)
+            name: note
+            widget: string
+            default: "50% deposit secures the date. Studio rental passed through at cost."
+          - label: Service Cards
+            name: services
+            widget: list
+            summary: "{{fields.title}}"
+            fields:
+              - { label: Title, name: title, widget: string }
+              - { label: Description, name: desc, widget: text }
+
+  - name: pricing
+    label: Pricing
+    files:
+      - name: rates
+        label: Rates
+        file: content/rates.json
+        fields:
+          - label: Deposit Percentage
+            name: deposit_pct
+            widget: number
+            default: 50
+            value_type: int
+          - label: Rate Groups
+            name: groups
+            widget: list
+            summary: "{{fields.group}}"
+            fields:
+              - { label: Group Name, name: group, widget: string }
+              - label: Items
+                name: items
+                widget: list
+                summary: "{{fields.label}} — ${{fields.price}}"
+                fields:
+                  - { label: Label, name: label, widget: string }
+                  - { label: "Price ($)", name: price, widget: number, default: 0, value_type: int }
+                  - label: Tag (from / + / at cost / quoted)
+                    name: tag
+                    widget: string
+                    required: false
+                    default: ""
+                  - label: Unique (max qty 1)
+                    name: unique
+                    widget: boolean
+                    default: false
+                    required: false

@@ -82,16 +82,112 @@ const sectionObserver = new IntersectionObserver((entries) => {
 
 sections.forEach((s) => sectionObserver.observe(s));
 
-/* ── Build Photo Grid ───────────────────────────────────────── */
-let PHOTOS = [];
+/* ── CMS content loaders ────────────────────────────────────── */
+let PHOTOS    = [];
+let SETTINGS  = {};
+let SERVICES  = { services: [], note: "" };
+let RATES_DATA = { deposit_pct: 50, groups: [] };
 
 async function loadPhotos() {
   try {
     const res = await fetch("content/photos.json");
     if (res.ok) PHOTOS = (await res.json()).photos || [];
-  } catch {
-    // offline or opened via file:// — grid stays empty
+  } catch {}
+}
+
+async function loadSettings() {
+  try {
+    const res = await fetch("content/settings.json");
+    if (res.ok) SETTINGS = await res.json();
+  } catch {}
+}
+
+async function loadServices() {
+  try {
+    const res = await fetch("content/services.json");
+    if (res.ok) SERVICES = await res.json();
+  } catch {}
+}
+
+async function loadRates() {
+  try {
+    const res = await fetch("content/rates.json");
+    if (res.ok) RATES_DATA = await res.json();
+  } catch {}
+}
+
+function applySettings() {
+  const root = document.documentElement;
+  if (SETTINGS.bg_color)   root.style.setProperty("--bg",   SETTINGS.bg_color);
+  if (SETTINGS.text_color) root.style.setProperty("--text", SETTINGS.text_color);
+
+  const tagEl = document.getElementById("hero-tagline");
+  if (tagEl && SETTINGS.hero_tagline) tagEl.textContent = SETTINGS.hero_tagline;
+
+  const nameEl = document.getElementById("about-name");
+  if (nameEl && SETTINGS.about_name) nameEl.textContent = SETTINGS.about_name;
+
+  const bioEl = document.getElementById("about-bio");
+  if (bioEl && SETTINGS.about_bio) bioEl.textContent = SETTINGS.about_bio;
+
+  const photoEl = document.getElementById("about-photo");
+  if (photoEl && SETTINGS.about_photo) photoEl.src = SETTINGS.about_photo;
+
+  if (SETTINGS.contact_email) {
+    const link = document.getElementById("contact-email-link");
+    const text = document.getElementById("contact-email-text");
+    if (link) link.href = `mailto:${SETTINGS.contact_email}`;
+    if (text) text.textContent = SETTINGS.contact_email;
   }
+
+  if (SETTINGS.instagram) {
+    const link = document.getElementById("contact-ig-link");
+    const text = document.getElementById("contact-ig-text");
+    if (link) link.href = `https://instagram.com/${SETTINGS.instagram}`;
+    if (text) text.textContent = `@${SETTINGS.instagram}`;
+  }
+
+  if (SETTINGS.seo_description) {
+    const metaDesc = document.getElementById("meta-desc");
+    const ogDesc   = document.getElementById("og-desc");
+    if (metaDesc) metaDesc.content = SETTINGS.seo_description;
+    if (ogDesc)   ogDesc.content   = SETTINGS.seo_description;
+  }
+
+  if (SETTINGS.seo_og_image) {
+    const ogImg = document.getElementById("og-image");
+    if (ogImg) ogImg.content = SETTINGS.seo_og_image;
+  }
+
+  const storeHeadEl = document.getElementById("store-headline");
+  if (storeHeadEl && SETTINGS.store_headline) storeHeadEl.textContent = SETTINGS.store_headline;
+
+  const storeDescEl = document.getElementById("store-description");
+  if (storeDescEl && SETTINGS.store_description) storeDescEl.textContent = SETTINGS.store_description;
+}
+
+function buildServices() {
+  const grid   = document.getElementById("capabilities-grid");
+  const noteEl = document.getElementById("services-note");
+  if (!grid) return;
+
+  (SERVICES.services || []).forEach((svc) => {
+    const card = document.createElement("div");
+    card.className = "capability-card";
+
+    const title = document.createElement("h3");
+    title.className = "capability-name";
+    title.textContent = svc.title;
+
+    const desc = document.createElement("p");
+    desc.className = "capability-desc";
+    desc.textContent = svc.desc;
+
+    card.append(title, desc);
+    grid.appendChild(card);
+  });
+
+  if (noteEl && SERVICES.note) noteEl.textContent = SERVICES.note;
 }
 
 function buildPhotoGrid() {
@@ -314,7 +410,7 @@ document.getElementById("contact-form").addEventListener("submit", async (e) => 
 });
 
 /* ── Estimate builder ───────────────────────────────────────── */
-(function initEstimate() {
+function initEstimate() {
   const ratesEl   = document.getElementById("estimate-rates");
   const form      = document.getElementById("estimate-form");
   if (!ratesEl || !form) return;
@@ -340,7 +436,7 @@ document.getElementById("contact-form").addEventListener("submit", async (e) => 
   }
 
   function buildRates() {
-    RATES.forEach((group) => {
+    (RATES_DATA.groups || []).forEach((group) => {
       const wrap = document.createElement("div");
       wrap.className = "estimate-group";
 
@@ -430,8 +526,9 @@ document.getElementById("contact-form").addEventListener("submit", async (e) => 
 
     const sum = total();
     totalEl.textContent = money(sum);
+    const pct = RATES_DATA.deposit_pct || 50;
     depositEl.textContent = sum
-      ? `${DEPOSIT_PCT}% deposit (${money(Math.round(sum * DEPOSIT_PCT) / 100)}) secures the date.`
+      ? `${pct}% deposit (${money(Math.round(sum * pct) / 100)}) secures the date.`
       : "";
   }
 
@@ -471,7 +568,7 @@ document.getElementById("contact-form").addEventListener("submit", async (e) => 
 
   buildRates();
   render();
-})();
+}
 
 /* ── Lazy-load fade-in ──────────────────────────────────────── */
 function initImageFade() {
@@ -514,10 +611,13 @@ function initImageFade() {
 
 /* ── Init ───────────────────────────────────────────────────── */
 (async function init() {
-  await loadPhotos();
+  await Promise.all([loadPhotos(), loadSettings(), loadServices(), loadRates()]);
+  applySettings();
   buildPhotoGrid();
+  buildServices();
   // buildVideoGrid(); — re-enable when video library is ready
   buildProductGrid();
+  initEstimate();
   initImageFade();
 
   // Observe reveal elements after DOM is built

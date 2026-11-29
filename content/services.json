@@ -1,0 +1,21 @@
+{
+  "note": "50% deposit secures the date. Studio rental passed through at cost.",
+  "services": [
+    {
+      "title": "Portraits",
+      "desc": "Individual and editorial portrait sessions. Studio or location. One look to full-day creative direction."
+    },
+    {
+      "title": "Events",
+      "desc": "Coverage that feels cinematic, not journalistic. Concerts, launches, private events, and everything in between."
+    },
+    {
+      "title": "Brand Content",
+      "desc": "Visual identity, product shoots, and campaign imagery for founders, labels, and creative businesses."
+    },
+    {
+      "title": "Motion / Reels",
+      "desc": "Short-form video, BTS, and cinematic reels. Add to any session or commission as a standalone project."
+    }
+  ]
+}
